@@ -5,13 +5,21 @@
 // =================================
 
 import { formatDate, getDueStatus } from "./dates.js";
-import { PRIORITY_LABELS, filterTasks, countPending } from "./tasks.js";
+import {
+    ALL_CATEGORIES,
+    CATEGORY_LABELS,
+    PRIORITY_LABELS,
+    countPending,
+    getVisibleTasks
+} from "./tasks.js";
 
 const EMPTY_MESSAGES = {
     all: "No tienes tareas todavía. Escribe arriba la primera.",
     pending: "No tienes nada pendiente. ¡Buen trabajo!",
     completed: "Aún no has completado ninguna tarea."
 };
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 // ---------- Piezas pequeñas ----------
 
@@ -28,12 +36,49 @@ function createButton(label, className, action, task) {
     return button;
 }
 
-// Desplegable de prioridad para el modo edición, creado desde PRIORITY_LABELS
-function createPrioritySelect(selected) {
-    const select = document.createElement("select");
-    select.name = "priority";
+// Asa con seis puntos para arrastrar. También funciona con el teclado:
+// con el foco en el asa, las flechas arriba y abajo mueven la tarea.
+function createDragHandle(task) {
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "drag-handle";
+    handle.dataset.action = "move";
+    handle.setAttribute(
+        "aria-label",
+        "Reordenar: " + task.text + ". Usa las flechas arriba y abajo para moverla."
+    );
+    handle.title = "Arrastra para reordenar (o usa las flechas ↑ ↓)";
 
-    for (const [value, label] of Object.entries(PRIORITY_LABELS)) {
+    // Los SVG se crean con createElementNS porque no son HTML
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 14 20");
+    svg.setAttribute("aria-hidden", "true");
+
+    for (const x of [3, 11]) {
+        for (const y of [4, 10, 16]) {
+            const dot = document.createElementNS(SVG_NS, "circle");
+            dot.setAttribute("cx", x);
+            dot.setAttribute("cy", y);
+            dot.setAttribute("r", 1.8);
+            svg.appendChild(dot);
+        }
+    }
+
+    handle.appendChild(svg);
+    return handle;
+}
+
+// Desplegable creado a partir de un objeto { valor: "Texto" }
+function createSelect(name, labels, selected, emptyLabel) {
+    const select = document.createElement("select");
+    select.name = name;
+
+    const entries = Object.entries(labels);
+    if (emptyLabel) {
+        entries.unshift(["", emptyLabel]);
+    }
+
+    for (const [value, label] of entries) {
         const option = document.createElement("option");
         option.value = value;
         option.textContent = label;
@@ -54,6 +99,13 @@ function createField(labelText, control) {
 
     label.append(text, control);
     return label;
+}
+
+function createBadge(className, text) {
+    const badge = document.createElement("span");
+    badge.className = "badge " + className;
+    badge.textContent = text;
+    return badge;
 }
 
 function createDueDate(task) {
@@ -83,7 +135,7 @@ function createDueDate(task) {
 
 // ---------- Una tarea ----------
 
-// Tarea en modo normal: texto, prioridad, fecha y botones
+// Tarea en modo normal: asa, texto, etiquetas, fecha y botones
 function createTaskItem(task) {
     const item = document.createElement("li");
     item.className = "task priority-" + task.priority;
@@ -104,10 +156,16 @@ function createTaskItem(task) {
     meta.className = "task-meta";
 
     // La prioridad se indica con color Y con texto: no depende solo del color
-    const badge = document.createElement("span");
-    badge.className = "badge badge-" + task.priority;
-    badge.textContent = "Prioridad " + PRIORITY_LABELS[task.priority].toLowerCase();
-    meta.appendChild(badge);
+    meta.appendChild(
+        createBadge(
+            "badge-" + task.priority,
+            "Prioridad " + PRIORITY_LABELS[task.priority].toLowerCase()
+        )
+    );
+
+    if (task.category) {
+        meta.appendChild(createBadge("badge-category", CATEGORY_LABELS[task.category]));
+    }
 
     const dueDate = createDueDate(task);
     if (dueDate) {
@@ -124,11 +182,11 @@ function createTaskItem(task) {
         createButton("Eliminar", "btn-delete", "delete", task)
     );
 
-    item.append(content, actions);
+    item.append(createDragHandle(task), content, actions);
     return item;
 }
 
-// Tarea en modo edición: un pequeño formulario con sus tres campos.
+// Tarea en modo edición: un pequeño formulario con sus campos.
 // Los campos llevan "name" para leerlos con FormData al guardar.
 function createEditItem(task) {
     const item = document.createElement("li");
@@ -159,7 +217,11 @@ function createEditItem(task) {
     const row = document.createElement("div");
     row.className = "form-row";
     row.append(
-        createField("Prioridad", createPrioritySelect(task.priority)),
+        createField("Prioridad", createSelect("priority", PRIORITY_LABELS, task.priority)),
+        createField(
+            "Categoría",
+            createSelect("category", CATEGORY_LABELS, task.category, "Sin categoría")
+        ),
         createField("Fecha límite", dateInput)
     );
 
@@ -200,21 +262,45 @@ function renderCounter(element, tasks) {
     }
 }
 
-function renderEmptyState(element, state, visibleCount) {
-    element.hidden = visibleCount > 0;
-    element.textContent =
-        state.tasks.length === 0 ? EMPTY_MESSAGES.all : EMPTY_MESSAGES[state.filter];
-}
+function renderEmptyState(elements, state, visibleCount) {
+    const { tasks, view } = state;
+    const search = view.search.trim();
+    const isNarrowed = search !== "" || view.category !== ALL_CATEGORIES;
 
-function renderFilters(container, filter) {
-    for (const button of container.querySelectorAll("[data-filter]")) {
-        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+    let message;
+    if (tasks.length === 0) {
+        message = EMPTY_MESSAGES.all;
+    } else if (search !== "") {
+        message = "Ninguna tarea coincide con «" + search + "».";
+    } else if (isNarrowed) {
+        message = "No hay tareas en esta categoría con este filtro.";
+    } else {
+        message = EMPTY_MESSAGES[view.filter];
     }
+
+    elements.emptyState.hidden = visibleCount > 0;
+    elements.emptyMessage.textContent = message;
+    // El botón para quitar filtros solo tiene sentido si hay tareas ocultas por ellos
+    elements.clearViewButton.hidden = tasks.length === 0 || !isNarrowed;
 }
 
-// state = { tasks, filter, editingId }
+// Mantiene los controles de la vista al día con el estado
+// (por ejemplo, al quitar filtros desde el botón del mensaje vacío)
+function renderControls(elements, view) {
+    for (const button of elements.filters.querySelectorAll("[data-filter]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === view.filter));
+    }
+
+    if (elements.search.value !== view.search) {
+        elements.search.value = view.search;
+    }
+
+    elements.categoryFilter.value = view.category;
+}
+
+// state = { tasks, view: { filter, category, search }, editingId }
 export function renderApp(elements, state) {
-    const visibleTasks = filterTasks(state.tasks, state.filter);
+    const visibleTasks = getVisibleTasks(state.tasks, state.view);
 
     elements.list.replaceChildren(
         ...visibleTasks.map((task) =>
@@ -223,8 +309,8 @@ export function renderApp(elements, state) {
     );
 
     renderCounter(elements.counter, state.tasks);
-    renderEmptyState(elements.emptyState, state, visibleTasks.length);
-    renderFilters(elements.filters, state.filter);
+    renderEmptyState(elements, state, visibleTasks.length);
+    renderControls(elements, state.view);
 }
 
 // ---------- Foco del teclado ----------
@@ -266,7 +352,7 @@ export function focusEditInput(list) {
     }
 }
 
-// ---------- Aviso para deshacer ----------
+// ---------- Avisos ----------
 
 export function showToast(elements, message) {
     elements.toastMessage.textContent = message;
@@ -276,4 +362,9 @@ export function showToast(elements, message) {
 export function hideToast(elements) {
     elements.toast.hidden = true;
     elements.toastMessage.textContent = "";
+}
+
+// Mensaje solo para lectores de pantalla (región aria-live oculta)
+export function announce(elements, message) {
+    elements.announcer.textContent = message;
 }

@@ -5,8 +5,10 @@ Gestor de tareas hecho con HTML, CSS y JavaScript, sin frameworks.
 ## Funciones
 
 - Añadir, editar, completar y eliminar tareas (con opción de deshacer)
-- Prioridad (alta, media, baja) y fecha límite opcional
-- Filtros: todas, pendientes y completadas
+- Prioridad (alta, media, baja), categoría y fecha límite opcional
+- Filtros por estado y por categoría, y búsqueda mientras escribes
+- Reordenar arrastrando (ratón o dedo) o con las flechas del teclado
+- Tema claro, oscuro o automático (según el sistema)
 - Las tareas se guardan en el navegador (`localStorage`)
 
 ## Requisitos
@@ -51,7 +53,8 @@ src/
   tasks.js          Lógica de tareas (funciones puras)
   dates.js          Utilidades de fechas (funciones puras)
   storage.js        Guardar y cargar en localStorage
+  theme.js          Tema claro, oscuro o automático
   ui.js             Dibujar la página a partir del estado
-tests/              Tests de tasks.js, dates.js y storage.js
+tests/              Tests de tasks.js, dates.js, storage.js y theme.js
 scripts/server.js   Servidor de desarrollo (npm start)
 ```

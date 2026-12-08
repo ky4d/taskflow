@@ -3,11 +3,35 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- Avisa al navegador de que la página tiene tema claro y oscuro -->
+        <meta name="color-scheme" content="light dark" />
         <title>TaskFlow - Gestor de tareas</title>
         <link rel="stylesheet" href="styles.css" />
+        <!-- Aplica el tema guardado ANTES de pintar la página, para evitar un
+             destello del tema claro. Es el único script que no está en src/
+             porque tiene que ejecutarse lo antes posible. -->
+        <script>
+            try {
+                const theme = localStorage.getItem("taskflow-theme");
+                if (theme === "light" || theme === "dark") {
+                    document.documentElement.dataset.theme = theme;
+                }
+            } catch {
+                // Sin almacenamiento: se usa el tema del sistema
+            }
+        </script>
     </head>
     <body>
         <header>
+            <div class="theme-switcher">
+                <label for="theme-select">Tema</label>
+                <select id="theme-select">
+                    <option value="auto">Automático</option>
+                    <option value="light">Claro</option>
+                    <option value="dark">Oscuro</option>
+                </select>
+            </div>
+
             <h1>TaskFlow</h1>
             <p>Organiza tus tareas y alcanza tus objetivos.</p>
         </header>
@@ -41,6 +65,17 @@
                         </div>
 
                         <div class="field">
+                            <label for="task-category">Categoría</label>
+                            <select id="task-category">
+                                <option value="">Sin categoría</option>
+                                <option value="trabajo">Trabajo</option>
+                                <option value="personal">Personal</option>
+                                <option value="estudios">Estudios</option>
+                                <option value="hogar">Hogar</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
                             <label for="task-due">
                                 Fecha límite <span class="optional">(opcional)</span>
                             </label>
@@ -56,6 +91,33 @@
                 <div class="list-header">
                     <h2>Mis tareas</h2>
                     <p id="task-counter" class="task-counter"></p>
+                </div>
+
+                <!-- Búsqueda y filtro de categoría -->
+                <div class="toolbar">
+                    <div class="search-field">
+                        <label for="search-input" class="visually-hidden">Buscar tareas</label>
+                        <input
+                            type="search"
+                            id="search-input"
+                            placeholder="Buscar tareas…"
+                            autocomplete="off"
+                        />
+                    </div>
+
+                    <div class="category-filter">
+                        <label for="category-filter" class="visually-hidden">
+                            Filtrar por categoría
+                        </label>
+                        <select id="category-filter">
+                            <option value="all">Todas las categorías</option>
+                            <option value="trabajo">Trabajo</option>
+                            <option value="personal">Personal</option>
+                            <option value="estudios">Estudios</option>
+                            <option value="hogar">Hogar</option>
+                            <option value="none">Sin categoría</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- aria-pressed indica qué filtro está activo -->
@@ -89,18 +151,26 @@
                 <ul id="tasks"></ul>
 
                 <!-- Mensaje cuando no hay tareas que mostrar -->
-                <p id="empty-state" class="empty-state" hidden></p>
+                <div id="empty-state" class="empty-state" hidden>
+                    <p id="empty-message"></p>
+                    <button type="button" id="clear-view-button" class="btn-clear-view" hidden>
+                        Quitar filtros y búsqueda
+                    </button>
+                </div>
             </section>
         </main>
 
         <!-- Aviso temporal para deshacer un borrado.
-         role="status" hace que los lectores de pantalla lo anuncien. -->
+             role="status" hace que los lectores de pantalla lo anuncien. -->
         <div class="toast-region" role="status" aria-live="polite">
             <div id="toast" class="toast" hidden>
                 <span id="toast-message"></span>
                 <button type="button" id="undo-button">Deshacer</button>
             </div>
         </div>
+
+        <!-- Anuncios para lectores de pantalla (por ejemplo, al reordenar) -->
+        <p id="announcer" class="visually-hidden" aria-live="polite"></p>
 
         <!-- type="module" permite usar import/export entre archivos -->
         <script type="module" src="src/app.js"></script>

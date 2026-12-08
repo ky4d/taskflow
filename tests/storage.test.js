@@ -27,7 +27,14 @@ test("loadTasks devuelve una lista vacía si no hay almacenamiento", () => {
 test("saveTasks y loadTasks conservan las tareas", () => {
     const storage = createFakeStorage();
     const tasks = [
-        { id: "a", text: "Leer", completed: true, priority: "alta", dueDate: "2026-12-20" }
+        {
+            id: "a",
+            text: "Leer",
+            completed: true,
+            priority: "alta",
+            dueDate: "2026-12-20",
+            category: "estudios"
+        }
     ];
 
     assert.equal(saveTasks(storage, tasks), true);
