@@ -31,6 +31,24 @@
                     autocomplete="off"
                 >
 
+                <div class="form-row">
+                    <div class="field">
+                        <label for="task-priority">Prioridad</label>
+                        <select id="task-priority">
+                            <option value="alta">Alta</option>
+                            <option value="media" selected>Media</option>
+                            <option value="baja">Baja</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="task-due">
+                            Fecha límite <span class="optional">(opcional)</span>
+                        </label>
+                        <input type="date" id="task-due">
+                    </div>
+                </div>
+
                 <button type="submit" id="add-task-button">
                     Añadir tarea
                 </button>
@@ -38,8 +56,28 @@
         </section>
 
         <section id="task-list">
-            <h2>Mis tareas</h2>
+            <div class="list-header">
+                <h2>Mis tareas</h2>
+                <p id="task-counter" class="task-counter"></p>
+            </div>
+
+            <!-- aria-pressed indica qué filtro está activo -->
+            <div id="filters" class="filters" role="group" aria-label="Filtrar tareas">
+                <button type="button" class="filter-button" data-filter="all" aria-pressed="true">
+                    Todas
+                </button>
+                <button type="button" class="filter-button" data-filter="pending" aria-pressed="false">
+                    Pendientes
+                </button>
+                <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">
+                    Completadas
+                </button>
+            </div>
+
             <ul id="tasks"></ul>
+
+            <!-- Mensaje cuando no hay tareas que mostrar -->
+            <p id="empty-state" class="empty-state" hidden></p>
         </section>
     </main>
 

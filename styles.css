@@ -1,4 +1,3 @@
-
 /* =================================
    1. CONFIGURACIÓN GENERAL
 ================================= */
@@ -6,6 +5,7 @@
 :root {
     --primary: #4f46e5;
     --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
     --background: #f4f5f9;
     --surface: #ffffff;
     --text: #1e293b;
@@ -14,6 +14,10 @@
     --success: #16a34a;
     --danger: #dc2626;
     --danger-text: #b91c1c; /* rojo más oscuro: legible sobre fondo rosado */
+    --warning: #d97706;
+    --warning-text: #b45309; /* ámbar oscuro: legible sobre fondo claro */
+    --neutral-soft: #f1f5f9;
+    --neutral-text: #475569;
 }
 
 * {
@@ -80,20 +84,62 @@ section h2 {
 }
 
 /* =================================
-   4. CAMPO DE TEXTO
+   4. CAMPOS DE FORMULARIO
 ================================= */
 
-#task-input {
+#task-input,
+.edit-text {
     width: 100%;
     padding: 14px 16px;
     border: 1px solid var(--border);
     border-radius: 9px;
+    font-family: inherit;
     font-size: 15px;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-#task-input:focus {
+/* Prioridad y fecha, uno al lado del otro */
+.form-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.field .optional {
+    font-weight: 400;
+}
+
+select,
+input[type="date"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#task-input:focus,
+.edit-text:focus,
+select:focus,
+input[type="date"]:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
@@ -118,7 +164,7 @@ button:focus-visible {
 
 #add-task-button {
     width: 100%;
-    margin-top: 12px;
+    margin-top: 16px;
     padding: 14px;
     background: var(--primary);
     color: white;
@@ -130,18 +176,16 @@ button:focus-visible {
     background: var(--primary-hover);
 }
 
-#tasks li button {
+.task-actions button {
     min-height: 40px;
     padding: 10px 14px;
     border-radius: 7px;
     font-size: 13px;
-    flex-shrink: 0;
 }
 
-/* Botón completar */
-
+/* Completar */
 .btn-complete {
-    background: #eef2ff;
+    background: var(--primary-soft);
     color: var(--primary);
 }
 
@@ -149,8 +193,19 @@ button:focus-visible {
     background: #e0e7ff;
 }
 
-/* Botón eliminar */
+/* Editar y Cancelar: acciones neutras */
+.btn-edit,
+.btn-cancel {
+    background: var(--neutral-soft);
+    color: var(--neutral-text);
+}
 
+.btn-edit:hover,
+.btn-cancel:hover {
+    background: var(--border);
+}
+
+/* Eliminar */
 .btn-delete {
     background: #fef2f2;
     color: var(--danger-text);
@@ -160,45 +215,199 @@ button:focus-visible {
     background: #fee2e2;
 }
 
+/* Guardar: la acción principal del modo edición */
+.btn-save {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-save:hover {
+    background: var(--primary-hover);
+}
+
 /* =================================
-   6. LISTA DE TAREAS
+   6. CABECERA DE LA LISTA Y FILTROS
+================================= */
+
+.list-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-bottom: 16px;
+}
+
+.list-header h2 {
+    margin-bottom: 0;
+}
+
+.task-counter {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.filter-button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.filter-button:hover {
+    background: #f8fafc;
+    color: var(--text);
+}
+
+/* El filtro activo se reconoce por el atributo aria-pressed */
+.filter-button[aria-pressed="true"] {
+    background: var(--primary-soft);
+    border-color: #c7d2fe;
+    color: var(--primary);
+}
+
+/* =================================
+   7. LISTA DE TAREAS
 ================================= */
 
 #tasks {
     list-style: none;
 }
 
-#tasks li {
+.task {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     padding: 14px;
     margin-bottom: 10px;
     border: 1px solid var(--border);
+    border-left-width: 4px; /* franja de color según la prioridad */
     border-radius: 10px;
     background: var(--surface);
     transition: background 0.2s;
 }
 
-#tasks li:hover {
+.task:hover {
     background: #fafaff;
 }
 
-#tasks li span {
+.priority-alta {
+    border-left-color: var(--danger);
+}
+
+.priority-media {
+    border-left-color: var(--warning);
+}
+
+.priority-baja {
+    border-left-color: #cbd5e1;
+}
+
+.task-content {
     flex: 1;
+    min-width: 0; /* permite que el texto largo se corte en vez de desbordar */
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.task-text {
     overflow-wrap: anywhere;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge-alta {
+    background: #fef2f2;
+    color: var(--danger-text);
+}
+
+.badge-media {
+    background: #fffbeb;
+    color: var(--warning-text);
+}
+
+.badge-baja {
+    background: var(--neutral-soft);
+    color: var(--neutral-text);
+}
+
+.due-date.is-overdue {
+    color: var(--danger-text);
+    font-weight: 600;
+}
+
+.due-date.is-today {
+    color: var(--warning-text);
+    font-weight: 600;
+}
+
+.task-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 /* Tareas completadas */
 
-#tasks li.completed span {
+.task.completed .task-text {
     text-decoration: line-through;
     color: var(--muted);
 }
 
+/* Tarea en modo edición */
+
+.task.editing {
+    display: block;
+}
+
+.task.editing:hover {
+    background: var(--surface);
+}
+
+.edit-form .task-actions {
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+/* Mensaje cuando no hay tareas que mostrar */
+
+.empty-state {
+    padding: 28px 16px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
 /* =================================
-   7. AVISO PARA DESHACER
+   8. AVISO PARA DESHACER
 ================================= */
 
 .toast {
@@ -247,7 +456,7 @@ button:focus-visible {
 }
 
 /* =================================
-   8. ACCESIBILIDAD
+   9. ACCESIBILIDAD
 ================================= */
 
 /* Oculta un elemento a la vista pero lo deja para lectores de pantalla */
@@ -264,7 +473,7 @@ button:focus-visible {
 }
 
 /* =================================
-   9. DISEÑO PARA MÓVILES
+   10. DISEÑO PARA MÓVILES
 ================================= */
 
 @media (max-width: 600px) {
@@ -280,18 +489,29 @@ button:focus-visible {
         padding: 20px 16px;
     }
 
-    #tasks li {
-        flex-wrap: wrap;
+    /* Prioridad y fecha, uno debajo del otro */
+    .form-row {
+        flex-direction: column;
     }
 
-    #tasks li span {
-        width: 100%;
-        flex-basis: 100%;
-        margin-bottom: 5px;
+    /* Los tres filtros en una sola fila, repartiendo el ancho */
+    .filters {
+        flex-wrap: nowrap;
     }
 
-    /* En móvil, botones más altos y repartidos a lo ancho: más fáciles de tocar */
-    #tasks li button {
+    .filter-button {
+        flex: 1;
+        padding: 8px 6px;
+        font-size: 13px;
+    }
+
+    /* Texto arriba y botones debajo, repartidos a lo ancho */
+    .task {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .task-actions button {
         min-height: 44px;
         flex: 1;
     }
