@@ -1,0 +1,21 @@
+{
+    "name": "taskflow",
+    "version": "1.0.0",
+    "description": "Gestor de tareas con HTML, CSS y JavaScript",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "node scripts/server.js",
+        "test": "node --test",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "check": "npm run lint && npm run format:check && npm test"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.16.0",
+        "globals": "^17.15.0",
+        "prettier": "^3.10.2"
+    }
+}

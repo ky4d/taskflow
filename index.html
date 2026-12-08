@@ -1,95 +1,108 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskFlow - Gestor de tareas</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>TaskFlow - Gestor de tareas</title>
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <header>
+            <h1>TaskFlow</h1>
+            <p>Organiza tus tareas y alcanza tus objetivos.</p>
+        </header>
 
-    <header>
-        <h1>TaskFlow</h1>
-        <p>Organiza tus tareas y alcanza tus objetivos.</p>
-    </header>
+        <main>
+            <section id="new-task">
+                <h2>Nueva tarea</h2>
 
-    <main>
-        <section id="new-task">
-            <h2>Nueva tarea</h2>
+                <!-- Un <form> permite añadir con Enter sin código extra -->
+                <form id="task-form">
+                    <!-- Etiqueta para lectores de pantalla (oculta a la vista) -->
+                    <label for="task-input" class="visually-hidden">
+                        Descripción de la tarea
+                    </label>
 
-            <!-- Un <form> permite añadir con Enter sin código extra -->
-            <form id="task-form">
-                <!-- Etiqueta para lectores de pantalla (oculta a la vista) -->
-                <label for="task-input" class="visually-hidden">
-                    Descripción de la tarea
-                </label>
+                    <input
+                        type="text"
+                        id="task-input"
+                        placeholder="¿Qué tienes que hacer?"
+                        autocomplete="off"
+                    />
 
-                <input
-                    type="text"
-                    id="task-input"
-                    placeholder="¿Qué tienes que hacer?"
-                    autocomplete="off"
-                >
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="task-priority">Prioridad</label>
+                            <select id="task-priority">
+                                <option value="alta">Alta</option>
+                                <option value="media" selected>Media</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
 
-                <div class="form-row">
-                    <div class="field">
-                        <label for="task-priority">Prioridad</label>
-                        <select id="task-priority">
-                            <option value="alta">Alta</option>
-                            <option value="media" selected>Media</option>
-                            <option value="baja">Baja</option>
-                        </select>
+                        <div class="field">
+                            <label for="task-due">
+                                Fecha límite <span class="optional">(opcional)</span>
+                            </label>
+                            <input type="date" id="task-due" />
+                        </div>
                     </div>
 
-                    <div class="field">
-                        <label for="task-due">
-                            Fecha límite <span class="optional">(opcional)</span>
-                        </label>
-                        <input type="date" id="task-due">
-                    </div>
+                    <button type="submit" id="add-task-button">Añadir tarea</button>
+                </form>
+            </section>
+
+            <section id="task-list">
+                <div class="list-header">
+                    <h2>Mis tareas</h2>
+                    <p id="task-counter" class="task-counter"></p>
                 </div>
 
-                <button type="submit" id="add-task-button">
-                    Añadir tarea
-                </button>
-            </form>
-        </section>
+                <!-- aria-pressed indica qué filtro está activo -->
+                <div id="filters" class="filters" role="group" aria-label="Filtrar tareas">
+                    <button
+                        type="button"
+                        class="filter-button"
+                        data-filter="all"
+                        aria-pressed="true"
+                    >
+                        Todas
+                    </button>
+                    <button
+                        type="button"
+                        class="filter-button"
+                        data-filter="pending"
+                        aria-pressed="false"
+                    >
+                        Pendientes
+                    </button>
+                    <button
+                        type="button"
+                        class="filter-button"
+                        data-filter="completed"
+                        aria-pressed="false"
+                    >
+                        Completadas
+                    </button>
+                </div>
 
-        <section id="task-list">
-            <div class="list-header">
-                <h2>Mis tareas</h2>
-                <p id="task-counter" class="task-counter"></p>
-            </div>
+                <ul id="tasks"></ul>
 
-            <!-- aria-pressed indica qué filtro está activo -->
-            <div id="filters" class="filters" role="group" aria-label="Filtrar tareas">
-                <button type="button" class="filter-button" data-filter="all" aria-pressed="true">
-                    Todas
-                </button>
-                <button type="button" class="filter-button" data-filter="pending" aria-pressed="false">
-                    Pendientes
-                </button>
-                <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">
-                    Completadas
-                </button>
-            </div>
+                <!-- Mensaje cuando no hay tareas que mostrar -->
+                <p id="empty-state" class="empty-state" hidden></p>
+            </section>
+        </main>
 
-            <ul id="tasks"></ul>
-
-            <!-- Mensaje cuando no hay tareas que mostrar -->
-            <p id="empty-state" class="empty-state" hidden></p>
-        </section>
-    </main>
-
-    <!-- Aviso temporal para deshacer un borrado.
+        <!-- Aviso temporal para deshacer un borrado.
          role="status" hace que los lectores de pantalla lo anuncien. -->
-    <div class="toast-region" role="status" aria-live="polite">
-        <div id="toast" class="toast" hidden>
-            <span id="toast-message"></span>
-            <button type="button" id="undo-button">Deshacer</button>
+        <div class="toast-region" role="status" aria-live="polite">
+            <div id="toast" class="toast" hidden>
+                <span id="toast-message"></span>
+                <button type="button" id="undo-button">Deshacer</button>
+            </div>
         </div>
-    </div>
 
-    <script src="app.js"></script>
-</body>
+        <!-- type="module" permite usar import/export entre archivos -->
+        <script type="module" src="src/app.js"></script>
+    </body>
 </html>
