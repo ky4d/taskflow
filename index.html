@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Gestor de tareas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>TaskFlow</h1>
+        <p>Organiza tus tareas y alcanza tus objetivos.</p>
+    </header>
+
+    <main>
+        <section id="new-task">
+            <h2>Nueva tarea</h2>
+
+            <!-- Un <form> permite añadir con Enter sin código extra -->
+            <form id="task-form">
+                <!-- Etiqueta para lectores de pantalla (oculta a la vista) -->
+                <label for="task-input" class="visually-hidden">
+                    Descripción de la tarea
+                </label>
+
+                <input
+                    type="text"
+                    id="task-input"
+                    placeholder="¿Qué tienes que hacer?"
+                    autocomplete="off"
+                >
+
+                <button type="submit" id="add-task-button">
+                    Añadir tarea
+                </button>
+            </form>
+        </section>
+
+        <section id="task-list">
+            <h2>Mis tareas</h2>
+            <ul id="tasks"></ul>
+        </section>
+    </main>
+
+    <!-- Aviso temporal para deshacer un borrado.
+         role="status" hace que los lectores de pantalla lo anuncien. -->
+    <div class="toast-region" role="status" aria-live="polite">
+        <div id="toast" class="toast" hidden>
+            <span id="toast-message"></span>
+            <button type="button" id="undo-button">Deshacer</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

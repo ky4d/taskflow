@@ -1,0 +1,11 @@
+# Archivos que Git debe ignorar (no forman parte del proyecto)
+
+# Archivos del sistema de macOS
+.DS_Store
+
+# Configuración de editores
+.vscode/
+.idea/
+
+# Dependencias (si en el futuro usamos npm)
+node_modules/
