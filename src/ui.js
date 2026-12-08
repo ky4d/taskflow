@@ -21,19 +21,100 @@ const EMPTY_MESSAGES = {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+// Iconos de línea dibujados en una cuadrícula de 24 × 24.
+// Cada icono es una lista de trazos (el atributo "d" de un <path>).
+const ICONS = {
+    check: ["M5 12.5l4.5 4.5L19 7.5"],
+    edit: ["M4 20h4L19 9l-4-4L4 16v4z", "M13.5 6.5l4 4"],
+    trash: [
+        "M4 7h16",
+        "M10 11v6",
+        "M14 11v6",
+        "M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12",
+        "M9 7V4h6v3"
+    ],
+    calendar: [
+        "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+        "M4 10h16",
+        "M8 3v4",
+        "M16 3v4"
+    ],
+    tag: ["M4 4h7l9 9-7 7-9-9V4z", "M8.5 8.5h.01"],
+    flag: ["M5 21V4", "M5 4h11l-2 4 2 4H5"]
+};
+
+// Las prioridades que se muestran con texto. "Media" es la de por defecto,
+// así que no se rotula: igual que en Todoist o Things, lo normal no se anuncia.
+const VISIBLE_PRIORITIES = ["alta", "baja"];
+
 // ---------- Piezas pequeñas ----------
 
-function createButton(label, className, action, task) {
+function createIcon(name) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("aria-hidden", "true"); // decorativo: el texto lo da aria-label
+
+    for (const d of ICONS[name]) {
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+    }
+
+    return svg;
+}
+
+// Botón que solo muestra un icono. Como no tiene texto visible, aria-label
+// le da nombre para lectores de pantalla y title muestra una pista al ratón.
+function createIconButton(icon, label, className, action, task) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = className;
+    button.className = "icon-button " + className;
     button.dataset.action = action;
-    button.textContent = label;
+    button.title = label;
 
     // El lector de pantalla dirá "Eliminar: Comprar pan" en vez de solo "Eliminar"
     button.setAttribute("aria-label", label + ": " + task.text);
 
+    button.appendChild(createIcon(icon));
     return button;
+}
+
+// Casilla redonda para completar. Su borde toma el color de la prioridad.
+// aria-pressed indica si está marcada, como los botones de filtro.
+function createCheckButton(task) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "task-check";
+    button.dataset.action = "toggle";
+    button.setAttribute("aria-pressed", String(task.completed));
+
+    const label = task.completed ? "Marcar como pendiente" : "Completar";
+    button.setAttribute(
+        "aria-label",
+        label +
+            ": " +
+            task.text +
+            " (prioridad " +
+            PRIORITY_LABELS[task.priority].toLowerCase() +
+            ")"
+    );
+    button.title = label;
+
+    const circle = document.createElement("span");
+    circle.className = "task-check-circle";
+    circle.appendChild(createIcon("check"));
+
+    button.appendChild(circle);
+    return button;
+}
+
+// Dato pequeño de la tarea (fecha, categoría, prioridad) con su icono
+function createMetaItem(icon, text, className) {
+    const item = document.createElement("span");
+    item.className = "meta-item" + (className ? " " + className : "");
+    item.append(createIcon(icon), text);
+    return item;
 }
 
 // Asa con seis puntos para arrastrar. También funciona con el teclado:
@@ -101,13 +182,6 @@ function createField(labelText, control) {
     return label;
 }
 
-function createBadge(className, text) {
-    const badge = document.createElement("span");
-    badge.className = "badge " + className;
-    badge.textContent = text;
-    return badge;
-}
-
 function createDueDate(task) {
     const status = getDueStatus(task.dueDate);
 
@@ -115,27 +189,21 @@ function createDueDate(task) {
         return null;
     }
 
-    const element = document.createElement("span");
-    element.className = "due-date";
     const formatted = formatDate(task.dueDate);
 
     // Una tarea completada ya no se considera vencida
     if (status === "overdue" && !task.completed) {
-        element.classList.add("is-overdue");
-        element.textContent = "Vencida: " + formatted;
-    } else if (status === "today" && !task.completed) {
-        element.classList.add("is-today");
-        element.textContent = "Vence hoy";
-    } else {
-        element.textContent = "Vence: " + formatted;
+        return createMetaItem("calendar", "Vencida: " + formatted, "is-overdue");
     }
-
-    return element;
+    if (status === "today" && !task.completed) {
+        return createMetaItem("calendar", "Hoy", "is-today");
+    }
+    return createMetaItem("calendar", formatted);
 }
 
 // ---------- Una tarea ----------
 
-// Tarea en modo normal: asa, texto, etiquetas, fecha y botones
+// Tarea en modo normal: asa, casilla, texto con sus datos y acciones
 function createTaskItem(task) {
     const item = document.createElement("li");
     item.className = "task priority-" + task.priority;
@@ -151,38 +219,39 @@ function createTaskItem(task) {
     const taskName = document.createElement("span");
     taskName.className = "task-text";
     taskName.textContent = task.text;
+    content.appendChild(taskName);
 
     const meta = document.createElement("div");
     meta.className = "task-meta";
-
-    // La prioridad se indica con color Y con texto: no depende solo del color
-    meta.appendChild(
-        createBadge(
-            "badge-" + task.priority,
-            "Prioridad " + PRIORITY_LABELS[task.priority].toLowerCase()
-        )
-    );
-
-    if (task.category) {
-        meta.appendChild(createBadge("badge-category", CATEGORY_LABELS[task.category]));
-    }
 
     const dueDate = createDueDate(task);
     if (dueDate) {
         meta.appendChild(dueDate);
     }
 
-    content.append(taskName, meta);
+    if (task.category) {
+        meta.appendChild(createMetaItem("tag", CATEGORY_LABELS[task.category]));
+    }
+
+    // La prioridad se ve por el color de la casilla y, para quien no distingue
+    // bien los colores, también con texto cuando no es la de por defecto
+    if (!task.completed && VISIBLE_PRIORITIES.includes(task.priority)) {
+        meta.appendChild(createMetaItem("flag", PRIORITY_LABELS[task.priority], "priority-label"));
+    }
+
+    // Sin datos, no añadimos una fila vacía
+    if (meta.children.length > 0) {
+        content.appendChild(meta);
+    }
 
     const actions = document.createElement("div");
     actions.className = "task-actions";
     actions.append(
-        createButton(task.completed ? "Deshacer" : "Completar", "btn-complete", "toggle", task),
-        createButton("Editar", "btn-edit", "edit", task),
-        createButton("Eliminar", "btn-delete", "delete", task)
+        createIconButton("edit", "Editar", "btn-edit", "edit", task),
+        createIconButton("trash", "Eliminar", "btn-delete", "delete", task)
     );
 
-    item.append(createDragHandle(task), content, actions);
+    item.append(createDragHandle(task), createCheckButton(task), content, actions);
     return item;
 }
 
