@@ -26,6 +26,7 @@ import {
     focusEditInput,
     focusTaskButton,
     hideToast,
+    markTask,
     renderApp,
     restoreFocus,
     showToast
@@ -51,6 +52,7 @@ const elements = {
     list: document.getElementById("tasks"),
     counter: document.getElementById("task-counter"),
     emptyState: document.getElementById("empty-state"),
+    emptyTitle: document.getElementById("empty-title"),
     emptyMessage: document.getElementById("empty-message"),
     clearViewButton: document.getElementById("clear-view-button"),
     toast: document.getElementById("toast"),
@@ -144,6 +146,7 @@ function handleAdd() {
     }
 
     render();
+    markTask(elements.list, task.id, "is-new");
     elements.form.reset(); // vuelve a dejar el formulario con sus valores iniciales
     elements.input.focus();
 }
@@ -154,6 +157,11 @@ function handleToggle(taskId) {
     state.editingId = null;
     setTasks(toggleTask(state.tasks, taskId));
     render();
+
+    if (state.tasks.find((task) => task.id === taskId)?.completed) {
+        markTask(elements.list, taskId, "just-completed");
+    }
+
     restoreFocus(elements.list, elements.input, taskId, "toggle", previousIndex);
 }
 

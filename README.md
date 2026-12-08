@@ -48,7 +48,7 @@ El service worker (`sw.js`) guarda los archivos de la app la primera vez que se
 abre. Con conexión siempre se carga la versión más reciente; sin conexión se usa
 la copia guardada.
 
-> Si añades un archivo a `src/`, añádelo también a `PRECACHE_URLS` en `sw.js`.
+> Si añades un archivo a `src/` o `fonts/`, añádelo también a `PRECACHE_URLS` en `sw.js`.
 > Un test lo comprueba.
 
 ## Publicación
@@ -76,6 +76,7 @@ styles.css              Estilos
 manifest.webmanifest    Datos para instalar la app (nombre, iconos, colores)
 sw.js                   Service worker: funcionamiento sin conexión
 icons/                  Iconos de la app
+fonts/                  Fuente Inter (licencia SIL OFL en LICENSE-Inter.txt)
 src/
   app.js                Punto de entrada: estado y eventos
   tasks.js              Lógica de tareas (funciones puras)

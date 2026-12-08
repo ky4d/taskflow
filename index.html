@@ -16,6 +16,15 @@
         <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 
+        <!-- Pide la fuente cuanto antes, en paralelo con la hoja de estilos.
+             crossorigin es obligatorio para fuentes, aunque sean del mismo sitio. -->
+        <link
+            rel="preload"
+            href="fonts/inter-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
         <link rel="stylesheet" href="styles.css" />
         <!-- Aplica el tema guardado ANTES de pintar la página, para evitar un
              destello del tema claro. Es el único script que no está en src/
@@ -32,7 +41,12 @@
         </script>
     </head>
     <body>
-        <header>
+        <header class="app-header">
+            <div class="brand">
+                <img src="icons/favicon.svg" alt="" width="32" height="32" />
+                <h1>TaskFlow</h1>
+            </div>
+
             <div class="header-tools">
                 <!-- Solo aparece cuando el navegador permite instalar la app -->
                 <button type="button" id="install-button" class="btn-install" hidden>
@@ -48,9 +62,6 @@
                     </select>
                 </div>
             </div>
-
-            <h1>TaskFlow</h1>
-            <p>Organiza tus tareas y alcanza tus objetivos.</p>
         </header>
 
         <!-- Aviso visible solo sin conexión -->
@@ -59,35 +70,51 @@
         </p>
 
         <main>
-            <section id="new-task">
-                <h2>Nueva tarea</h2>
+            <section id="new-task" aria-labelledby="new-task-title">
+                <h2 id="new-task-title" class="visually-hidden">Nueva tarea</h2>
 
                 <!-- Un <form> permite añadir con Enter sin código extra -->
-                <form id="task-form">
-                    <!-- Etiqueta para lectores de pantalla (oculta a la vista) -->
-                    <label for="task-input" class="visually-hidden">
-                        Descripción de la tarea
-                    </label>
+                <form id="task-form" class="task-form">
+                    <div class="add-row">
+                        <!-- Etiqueta para lectores de pantalla (oculta a la vista) -->
+                        <label for="task-input" class="visually-hidden">
+                            Descripción de la tarea
+                        </label>
+                        <svg class="icon add-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 5v14" />
+                            <path d="M5 12h14" />
+                        </svg>
+                        <input
+                            type="text"
+                            id="task-input"
+                            placeholder="Añade una tarea"
+                            autocomplete="off"
+                        />
+                        <button type="submit" id="add-task-button">Añadir</button>
+                    </div>
 
-                    <input
-                        type="text"
-                        id="task-input"
-                        placeholder="¿Qué tienes que hacer?"
-                        autocomplete="off"
-                    />
-
-                    <div class="form-row">
-                        <div class="field">
-                            <label for="task-priority">Prioridad</label>
+                    <!-- Opciones de la tarea. Aparecen al usar el campo de texto
+                         (ver .task-options en styles.css). -->
+                    <div class="task-options">
+                        <label class="option-pill">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 21V4" />
+                                <path d="M5 4h11l-2 4 2 4H5" />
+                            </svg>
+                            <span class="visually-hidden">Prioridad</span>
                             <select id="task-priority">
-                                <option value="alta">Alta</option>
-                                <option value="media" selected>Media</option>
-                                <option value="baja">Baja</option>
+                                <option value="alta">Prioridad alta</option>
+                                <option value="media" selected>Prioridad media</option>
+                                <option value="baja">Prioridad baja</option>
                             </select>
-                        </div>
+                        </label>
 
-                        <div class="field">
-                            <label for="task-category">Categoría</label>
+                        <label class="option-pill">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 4h7l9 9-7 7-9-9V4z" />
+                                <path d="M8.5 8.5h.01" />
+                            </svg>
+                            <span class="visually-hidden">Categoría</span>
                             <select id="task-category">
                                 <option value="">Sin categoría</option>
                                 <option value="trabajo">Trabajo</option>
@@ -95,17 +122,21 @@
                                 <option value="estudios">Estudios</option>
                                 <option value="hogar">Hogar</option>
                             </select>
-                        </div>
+                        </label>
 
-                        <div class="field">
-                            <label for="task-due">
-                                Fecha límite <span class="optional">(opcional)</span>
-                            </label>
+                        <label class="option-pill">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+                                />
+                                <path d="M4 10h16" />
+                                <path d="M8 3v4" />
+                                <path d="M16 3v4" />
+                            </svg>
+                            <span class="visually-hidden">Fecha límite (opcional)</span>
                             <input type="date" id="task-due" />
-                        </div>
+                        </label>
                     </div>
-
-                    <button type="submit" id="add-task-button">Añadir tarea</button>
                 </form>
             </section>
 
@@ -174,7 +205,16 @@
 
                 <!-- Mensaje cuando no hay tareas que mostrar -->
                 <div id="empty-state" class="empty-state" hidden>
-                    <p id="empty-message"></p>
+                    <svg class="icon empty-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9 6h11" />
+                        <path d="M9 12h11" />
+                        <path d="M9 18h11" />
+                        <path d="M4 6l1 1 2-2" />
+                        <path d="M4 12l1 1 2-2" />
+                        <path d="M4 18l1 1 2-2" />
+                    </svg>
+                    <p id="empty-title" class="empty-title"></p>
+                    <p id="empty-message" class="empty-message"></p>
                     <button type="button" id="clear-view-button" class="btn-clear-view" hidden>
                         Quitar filtros y búsqueda
                     </button>

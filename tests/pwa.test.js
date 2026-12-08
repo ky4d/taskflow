@@ -70,6 +70,16 @@ test("el service worker cachea todos los módulos de src/", () => {
     }
 });
 
+test("el service worker cachea las fuentes de fonts/", () => {
+    // Sin la fuente en caché, la app sin conexión se vería con otra letra
+    const cached = getPrecacheUrls();
+    const fonts = readdirSync(ROOT + "fonts").filter((file) => file.endsWith(".woff2"));
+    assert.ok(fonts.length > 0, "fonts/ debe contener al menos una fuente .woff2");
+    for (const file of fonts) {
+        assert.ok(cached.includes("./fonts/" + file), `falta ./fonts/${file} en PRECACHE_URLS`);
+    }
+});
+
 test("el service worker cachea los iconos del manifest", () => {
     const cached = getPrecacheUrls();
     for (const icon of manifest.icons) {

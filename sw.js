@@ -8,7 +8,7 @@
 // =================================
 
 // Cambia la versión cuando cambie la lista de archivos: así se borra la caché antigua
-const CACHE_NAME = "taskflow-v1";
+const CACHE_NAME = "taskflow-v2";
 
 // Archivos que se guardan al instalar, para poder abrir la app sin conexión.
 // Si añades un archivo nuevo a src/, añádelo aquí (un test lo comprueba).
@@ -28,7 +28,8 @@ const PRECACHE_URLS = [
     "./icons/icon-192.png",
     "./icons/icon-512.png",
     "./icons/maskable-512.png",
-    "./icons/apple-touch-icon.png"
+    "./icons/apple-touch-icon.png",
+    "./fonts/inter-latin.woff2"
 ];
 
 // 1. Instalación: descarga y guarda todos los archivos de la app

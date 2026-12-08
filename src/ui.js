@@ -13,10 +13,11 @@ import {
     getVisibleTasks
 } from "./tasks.js";
 
+// Mensajes del estado vacío: un título corto y una frase que dice qué hacer
 const EMPTY_MESSAGES = {
-    all: "No tienes tareas todavía. Escribe arriba la primera.",
-    pending: "No tienes nada pendiente. ¡Buen trabajo!",
-    completed: "Aún no has completado ninguna tarea."
+    all: ["Empieza tu lista", "Escribe arriba tu primera tarea y pulsa Intro."],
+    pending: ["Todo al día", "No tienes nada pendiente. Buen trabajo."],
+    completed: ["Nada completado aún", "Las tareas que completes aparecerán aquí."]
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -336,18 +337,22 @@ function renderEmptyState(elements, state, visibleCount) {
     const search = view.search.trim();
     const isNarrowed = search !== "" || view.category !== ALL_CATEGORIES;
 
+    let title;
     let message;
     if (tasks.length === 0) {
-        message = EMPTY_MESSAGES.all;
+        [title, message] = EMPTY_MESSAGES.all;
     } else if (search !== "") {
+        title = "Sin resultados";
         message = "Ninguna tarea coincide con «" + search + "».";
     } else if (isNarrowed) {
+        title = "Sin resultados";
         message = "No hay tareas en esta categoría con este filtro.";
     } else {
-        message = EMPTY_MESSAGES[view.filter];
+        [title, message] = EMPTY_MESSAGES[view.filter];
     }
 
     elements.emptyState.hidden = visibleCount > 0;
+    elements.emptyTitle.textContent = title;
     elements.emptyMessage.textContent = message;
     // El botón para quitar filtros solo tiene sentido si hay tareas ocultas por ellos
     elements.clearViewButton.hidden = tasks.length === 0 || !isNarrowed;
@@ -380,6 +385,20 @@ export function renderApp(elements, state) {
     renderCounter(elements.counter, state.tasks);
     renderEmptyState(elements, state, visibleTasks.length);
     renderControls(elements, state.view);
+}
+
+// ---------- Animaciones ----------
+
+// renderApp() vuelve a crear todas las filas. Si las animaciones dependieran
+// solo del estado (por ejemplo, .completed), se repetirían en cada dibujado,
+// incluso al escribir en la búsqueda. Por eso se marca a mano, una vez,
+// solo la tarea que acaba de cambiar.
+export function markTask(list, taskId, className) {
+    const item = Array.from(list.children).find((li) => li.dataset.id === taskId);
+
+    if (item) {
+        item.classList.add(className);
+    }
 }
 
 // ---------- Foco del teclado ----------
