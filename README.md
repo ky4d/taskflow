@@ -2,6 +2,8 @@
 
 Gestor de tareas hecho con HTML, CSS y JavaScript, sin frameworks.
 
+**👉 Pruébala en <https://ky4d.github.io/taskflow/>** (se puede instalar y funciona sin conexión).
+
 ## Funciones
 
 - Añadir, editar, completar y eliminar tareas (con opción de deshacer)
@@ -48,6 +50,11 @@ la copia guardada.
 
 > Si añades un archivo a `src/`, añádelo también a `PRECACHE_URLS` en `sw.js`.
 > Un test lo comprueba.
+
+## Publicación
+
+La app se publica con **GitHub Pages** desde la rama `main`. Cada `git push`
+actualiza <https://ky4d.github.io/taskflow/> en uno o dos minutos.
 
 ## Comandos
 
