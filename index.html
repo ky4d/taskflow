@@ -6,6 +6,16 @@
         <!-- Avisa al navegador de que la página tiene tema claro y oscuro -->
         <meta name="color-scheme" content="light dark" />
         <title>TaskFlow - Gestor de tareas</title>
+        <meta name="description" content="Organiza tus tareas y alcanza tus objetivos." />
+
+        <!-- PWA: datos para instalar la app (nombre, iconos, colores) -->
+        <link rel="manifest" href="manifest.webmanifest" />
+        <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+        <!-- Color de la barra del navegador o de la ventana de la app instalada -->
+        <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+
         <link rel="stylesheet" href="styles.css" />
         <!-- Aplica el tema guardado ANTES de pintar la página, para evitar un
              destello del tema claro. Es el único script que no está en src/
@@ -23,18 +33,30 @@
     </head>
     <body>
         <header>
-            <div class="theme-switcher">
-                <label for="theme-select">Tema</label>
-                <select id="theme-select">
-                    <option value="auto">Automático</option>
-                    <option value="light">Claro</option>
-                    <option value="dark">Oscuro</option>
-                </select>
+            <div class="header-tools">
+                <!-- Solo aparece cuando el navegador permite instalar la app -->
+                <button type="button" id="install-button" class="btn-install" hidden>
+                    Instalar app
+                </button>
+
+                <div class="theme-switcher">
+                    <label for="theme-select">Tema</label>
+                    <select id="theme-select">
+                        <option value="auto">Automático</option>
+                        <option value="light">Claro</option>
+                        <option value="dark">Oscuro</option>
+                    </select>
+                </div>
             </div>
 
             <h1>TaskFlow</h1>
             <p>Organiza tus tareas y alcanza tus objetivos.</p>
         </header>
+
+        <!-- Aviso visible solo sin conexión -->
+        <p id="offline-banner" class="offline-banner" role="status" hidden>
+            Sin conexión. Puedes seguir usando TaskFlow: tus tareas se guardan en este dispositivo.
+        </p>
 
         <main>
             <section id="new-task">

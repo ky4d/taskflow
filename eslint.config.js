@@ -16,6 +16,12 @@ export default [
         languageOptions: { globals: globals.browser }
     },
 
+    // Service worker: script clásico (sin import) con sus propias variables (self, caches...)
+    {
+        files: ["sw.js"],
+        languageOptions: { sourceType: "script", globals: globals.serviceworker }
+    },
+
     // Código que se ejecuta en Node (process, console...)
     {
         files: ["tests/**/*.js", "scripts/**/*.js", "eslint.config.js"],

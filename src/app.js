@@ -20,6 +20,7 @@ import {
 } from "./tasks.js";
 import { loadTasks, saveTasks } from "./storage.js";
 import { applyTheme, isTheme, loadTheme, saveTheme } from "./theme.js";
+import { registerServiceWorker, setupInstallButton, setupOfflineBanner } from "./pwa.js";
 import {
     announce,
     focusEditInput,
@@ -37,6 +38,8 @@ const AUTOSCROLL_MARGIN = 60; // px desde el borde de la ventana para desplazar 
 
 const elements = {
     themeSelect: document.getElementById("theme-select"),
+    installButton: document.getElementById("install-button"),
+    offlineBanner: document.getElementById("offline-banner"),
     form: document.getElementById("task-form"),
     input: document.getElementById("task-input"),
     priority: document.getElementById("task-priority"),
@@ -507,3 +510,8 @@ elements.undoButton.addEventListener("click", handleUndo);
 
 initTheme();
 render();
+
+// PWA: funcionar sin conexión, ofrecer la instalación y avisar si no hay red
+registerServiceWorker();
+setupInstallButton(elements.installButton);
+setupOfflineBanner(elements.offlineBanner);
